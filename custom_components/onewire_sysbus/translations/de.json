@@ -1,0 +1,18 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Das Gerät ist bereits eingerichtet"
+        },
+        "error": {
+            "invalid_path": "Verzeichnis nicht gefunden."
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "mount_dir": "Einhängeverzeichnis"
+                },
+                "title": "1-Wire einrichten"
+            }
+        }
+    }
+}
