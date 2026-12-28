@@ -8,16 +8,9 @@ from typing import TYPE_CHECKING
 from pi1wire import Pi1Wire
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import (
-    ATTR_IDENTIFIERS,
-    ATTR_MANUFACTURER,
-    ATTR_MODEL,
-    ATTR_NAME,
-)
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.entity import DeviceInfo
 
 from .const import (
     CONF_MOUNT_DIR,
@@ -63,13 +56,9 @@ class OneWireHub:
         # Register discovered devices on Hub
         device_registry = dr.async_get(self.hass)
         for device in self.devices:
-            device_info: DeviceInfo = device.device_info
             device_registry.async_get_or_create(
                 config_entry_id=config_entry.entry_id,
-                identifiers=device_info[ATTR_IDENTIFIERS],
-                manufacturer=device_info[ATTR_MANUFACTURER],
-                model=device_info[ATTR_MODEL],
-                name=device_info[ATTR_NAME],
+                **device.device_info,
             )
 
     async def discover_devices(self) -> None:
@@ -100,14 +89,12 @@ class OneWireHub:
                     device_id,
                 )
                 continue
-            device_info: DeviceInfo = {
-                ATTR_IDENTIFIERS: {(DOMAIN, device_id)},
-                ATTR_MANUFACTURER: DEVICE_MANUFACTURER.get(
-                    device_family, MANUFACTURER_MAXIM
-                ),
-                ATTR_MODEL: device_family,
-                ATTR_NAME: device_id,
-            }
+            device_info = dr.DeviceInfo(
+                identifiers={(DOMAIN, device_id)},
+                manufacturer=DEVICE_MANUFACTURER.get(device_family, MANUFACTURER_MAXIM),
+                model=device_family,
+                name=device_id,
+            )
             device = OWDeviceDescription(
                 device_info=device_info,
                 interface=interface,
